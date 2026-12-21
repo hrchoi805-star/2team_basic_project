@@ -440,11 +440,17 @@ export default function ChatRoom({ id, onBack, onMinimize, embedded = false, hea
       )}
       {botTyping && <p className="bot-typing" role="status">봇이 답을 만드는 중 <span className="typing-dots" aria-hidden="true"><i /><i /><i /></span></p>}
       {/* 위젯은 헤더 부제에 "입력 중"을 보여 주므로 아래 줄은 메인 화면에서만 */}
-      {embedded && typingNames.length > 0 && (
-        <p className="user-typing" role="status" aria-live="polite">
-          {typingText(typingNames)}
-          <span className="typing-dots" aria-hidden="true"><i /><i /><i /></span>
-        </p>
+      {/* "○○ 님이 입력 중" (2026-12-21 포너): 높이 0 인 자리(.typing-slot) 위에 겹쳐 띄움.
+          예전엔 목록과 입력칸 사이에 한 줄로 끼어들어서, 뜰 때마다 목록 높이가 줄고 대화 전체가 위로 밀려 올라갔음 */}
+      {embedded && (
+        <div className="typing-slot">
+          {typingNames.length > 0 && (
+            <p className="user-typing" role="status" aria-live="polite">
+              {typingText(typingNames)}
+              <span className="typing-dots" aria-hidden="true"><i /><i /><i /></span>
+            </p>
+          )}
+        </div>
       )}
       <MessageInput
         onSend={onSend}
