@@ -300,7 +300,10 @@ export default function MainPage() {
   }
 
   return (
-    <div className={`tt-app ${roomId ? 'in-room' : ''} ${!roomId && !menu ? 'side-hidden' : ''}`}>
+    // 사이드바는 홈(오늘)에서만 숨김. /chat(내 팀 방 찾는 중)은 숨기지 않음 (2026-12-21 포너):
+    //   숨겨 두면 방을 찾는 동안 "홈" 상태로 그려졌다가 방으로 넘어가면서, 새로고침 · 드라이브 → 채팅에서도 사이드바가 미끄러져 나왔음.
+    //   홈 → 채팅 버튼은 홈에서 이미 숨겨져 있던 게 /chat 에서 펼쳐지므로 밀려 나오는 효과는 그대로
+    <div className={`tt-app ${roomId ? 'in-room' : ''} ${!roomId && !menu && !isTeamChat ? 'side-hidden' : ''}`}>
       <button type="button" className="tt-nav-toggle" onClick={() => setNavOpen(true)} aria-label="메뉴 열기">
         <Icon name="list" size={20} /> {room ? roomTitle(room) : (menuLabel ?? '오늘')}
       </button>

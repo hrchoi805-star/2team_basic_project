@@ -133,6 +133,8 @@ body .tt-page.rp-page button.rp-member:hover { background: var(--d-fill, #f6f7f9
 .rp-mycard:hover { border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
 .rp-mycard.open { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); box-shadow: 0 8px 28px rgb(79 70 229 / 0.1); }
 body .tt-page.rp-page button.rp-mycard-top { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 20px; border: none; border-radius: 18px; background: none; text-align: left; color: var(--text); cursor: pointer; flex-wrap: wrap; }
+/* 누르는 동안 바탕만 조금 진하게 (2026-12-21 포너): 공통 "작아지는" 효과는 넓은 카드 머리 전체가 쪼그라들어 보여서 index.css 에서 뺌 */
+body .tt-page.rp-page button.rp-mycard-top:active { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .rp-mycard-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); }
 .rp-mycard.submitted .rp-mycard-icon, .rp-mycard.late .rp-mycard-icon { background: var(--d-indigo-soft, #e0e7ff); }
 .rp-mycard.checked .rp-mycard-icon { background: var(--primary); color: #fff; }
@@ -157,6 +159,8 @@ body .tt-page.rp-page button.rp-mycard-top { display: flex; align-items: center;
 .rp-teamcard.mine { border-color: color-mix(in srgb, var(--primary) 55%, var(--border)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent); }
 .rp-teamcard.open { box-shadow: 0 6px 22px rgb(15 23 42 / 0.07); }
 body .tt-page.rp-page button.rp-teamcard-top { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: none; background: none; text-align: left; color: var(--text); cursor: pointer; }
+/* 팀 카드 머리는 안쪽 여백이 없어 머리만 칠하면 어색함 → 누르는 동안 카드 전체 바탕을 살짝 (2026-12-21 포너) */
+.rp-teamcard:has(> .rp-teamcard-top:active) { background: color-mix(in srgb, var(--text) 4%, var(--surface)); }
 .rp-rank { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 10px; background: var(--d-fill-2, #f1f5f9); font-size: 14px; font-weight: 800; color: var(--muted); }
 .rp-rank.r1 { background: var(--primary); color: #fff; }
 .rp-rank.r2 { background: var(--primary-soft); color: var(--primary); }

@@ -419,6 +419,8 @@ a { color: var(--primary); text-decoration: none; }
 .tree-root { display: block; width: 100%; text-align: left; padding: 6px 10px; border: none; background: none; border-radius: 8px; color: var(--text); text-decoration: none; font: inherit; font-weight: 600; cursor: pointer; }
 .tree-root:hover, .tree-row:hover { background: var(--d-fill-2, #f0f3f7); }
 .tree-root.active, .tree-row.active { background: var(--d-indigo-soft, #eef2ff); color: var(--primary); }
+/* 누르는 동안 줄 바탕만 조금 진하게 (2026-12-21 포너): 공통 "작아지는" 효과(위 button:active scale)는 넓은 줄 전체가 쪼그라들어 보여서 뺌 — 관리자 · 보안 메뉴 줄과 같은 방식 */
+button.tree-root:active { background: color-mix(in srgb, var(--text) 9%, transparent); }
 .trash-link { margin: 4px 6px 8px; width: auto; }
 .explorer-tree { display: flex; flex-direction: column; }
 .tree-row { display: flex; align-items: center; border-radius: 6px; font-size: 14px; }
@@ -733,6 +735,13 @@ html[data-theme="dark"] .chat-widget .msg-mine .msg-bubble:not(:has(> .file-card
 /* 사람 입력 중 표시: "가나님이 입력 중" + 통통 튀는 점 세 개
    배경을 메시지 목록(.msg-list)과 같은 색으로 → 따로 떨어진 흰 줄이 아니라 대화 아래쪽에 이어져 보이게 */
 .user-typing { margin: 0; padding: 2px 16px 6px; background: var(--d-fill-2, #f0f3f7); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+/* 입력 중 줄을 겹쳐 띄우는 자리 (2026-12-21 포너): 높이 0 이라 뜨고 사라져도 대화 목록 크기가 그대로 → 대화가 위로 밀리지 않음.
+   줄은 자리의 아래 끝(= 입력칸 바로 위)에 붙어서 메시지 목록의 아래 여백 위에 얹힘. 위쪽은 투명하게 흐려서 말풍선과 겹쳐도 덜 거슬리게
+   (선택자를 한 단계 더 써야 나중에 읽히는 workspace.css 의 .tt-chat .user-typing { background: transparent } 를 이김) */
+.typing-slot { position: relative; height: 0; z-index: 1; }
+.chat-room .typing-slot > .user-typing { position: absolute; left: 0; right: 0; bottom: 0; padding-top: 6px; background: linear-gradient(to top, var(--surface) 65%, transparent); pointer-events: none; }
+/* 휴대폰 · 좁은 화면은 목록 아래 여백이 16px 뿐이라, 마지막 말풍선이 입력 중 줄에 가리지 않게 여백을 줄 높이만큼 늘림 */
+@media (max-width: 860px) { .tt-chat .chat-room .msg-list { padding-bottom: 28px; } }
 .typing-dots { display: inline-flex; gap: 3px; }
 .typing-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: typing-bounce 1.2s ease-in-out infinite; }
 .typing-dots i:nth-child(2) { animation-delay: 0.15s; }
@@ -779,7 +788,7 @@ html[data-theme="dark"] .chat-widget .msg-mine .msg-bubble:not(:has(> .file-card
 /* mo5 버튼 누르는 순간 살짝 작아짐 (목록 줄은 제외) */
 /* 누르면 살짝 작아지는 효과. 프로필 카드를 여는 사람 줄·사진·이름은 글자·그림처럼 보이는 버튼이라 빼고 배경색만 바뀜 */
 /* .security-menu-row · .usr-row · .adm-table-row · .adm-empties: 설정 › 보안 줄, 관리자 › 사용자 표 줄, 데이터 탭 표 목록 · "빈 표 보기" 띠처럼 넓은 줄 버튼은 줄 전체가 작아지면 보기 안 좋아서 뺌 → 대신 바탕색만 (2026-12-18 포너) */
-button:not(:disabled):not(.tt-nav):not(.tt-group-toggle):not(.og-person):not(.person-button):not(.msg-avatar-btn):not(.msg-author-btn):not(.pw-toggle):not(.security-menu-row):not(.usr-row):not(.adm-table-row):not(.adm-nav-item):not(.adm-empties):not(.cw-row):active, .rail-btn:active { transform: scale(0.96); }
+button:not(:disabled):not(.tt-nav):not(.tt-group-toggle):not(.og-person):not(.person-button):not(.msg-avatar-btn):not(.msg-author-btn):not(.pw-toggle):not(.security-menu-row):not(.usr-row):not(.adm-table-row):not(.adm-nav-item):not(.adm-empties):not(.cw-row):not(.tree-root):not(.company-field-box):not(.rp-mycard-top):not(.rp-teamcard-top):active, .rail-btn:active { transform: scale(0.96); }
 
 /* ── TAVO 공통 로고 (components/common/Logo.jsx) — 아이콘 크기(--logo-size)에 글자 크기 · 간격을 맞춘다 ── */
 .tavo-logo { display: inline-flex; align-items: center; gap: calc(var(--logo-size) * 0.3); line-height: 1; }
@@ -1544,6 +1553,9 @@ html[data-theme="dark"] img.icon:not([data-icon="cpu-bot"]):not([data-icon="arro
 .settings-nav h1 { margin: 0 0 2px 4px; font-size: 24px; }
 .settings-list { margin: 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
 .settings-list > li + li { border-top: 1px solid var(--d-line, #eef1f5); } /* 바로 아래 줄만 (안쪽 설명 목록에는 선 없이, 2026-12-18) */
+/* 설정 왼쪽 목록 (2026-12-21 포너): 선택된 줄의 보라 바탕이 위아래 구분선에 딱 붙어 보이던 것 → 선 앞뒤로 3px 씩 띄움.
+   (margin = 위 칸 ↔ 선, padding = 선 ↔ 아래 칸. 목록 바깥 4px 여백과 비슷하게. 보안 화면 안쪽 목록은 그대로 두려고 .settings-nav 안에서만) */
+.settings-nav .settings-list > li + li { margin-top: 3px; padding-top: 3px; }
 .settings-item { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--text); text-decoration: none; }
 .settings-item:hover { background: var(--d-fill-2, #f1f5f9); }
 .settings-item.active { background: color-mix(in srgb, var(--primary) 13%, transparent); }
@@ -1682,6 +1694,8 @@ html[data-theme="dark"] img.icon:not([data-icon="cpu-bot"]):not([data-icon="arro
   font-weight: 400; text-align: left; cursor: pointer;
 }
 .auth-form .company-field-box:hover { border-color: var(--primary); }
+/* 회사 칸은 입력칸처럼 생겨서 누를 때 작아지면 어색함 → 바탕만 살짝 (2026-12-21 포너) */
+.auth-form .company-field-box:active { background: color-mix(in srgb, var(--text) 5%, var(--surface)); }
 .company-field-box .muted { font-size: 12px; }
 .company-field-change { margin-left: auto; font-size: 13px; color: var(--primary); font-weight: 600; }
 /* 기기 관리 (설정 › 보안, 2026-12-18): 로그인 중 · 2차 인증 건너뜀 · 이 브라우저 · 지금 접속 중 */

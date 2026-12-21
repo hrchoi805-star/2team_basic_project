@@ -91,7 +91,10 @@ export default function SecuritySettings({ token, open }) {
         </div>
       )}
       {state && !pledged && <PledgeCard token={token} onAgreed={() => fetchInto()} />}
-      {GROUPS.map((g) => (
+      {/* 목록은 서버 응답(또는 오류)이 온 뒤에 한 번에 그림 (2026-12-21 포너): 먼저 그려 두면 응답이 온 뒤
+          서약 카드 · 잠금 안내가 맨 위에 끼어들면서 아래 칸들이 한꺼번에 아래로 튀었음 (서약 안 한 계정은 650px 넘게).
+          펼친 줄이 바뀌어 다시 불러올 때는 state 가 남아 있어서 사라지지 않음. 오류면 지금처럼 목록 + 아래 오류 글 */}
+      {(state || error) && GROUPS.map((g) => (
         <section key={g.key} className="security-section" aria-labelledby={`sec-group-${g.key}`}>
           <h3 id={`sec-group-${g.key}`} className="security-section-title">{g.title}</h3>
           {g.desc && <p className="security-section-desc">{g.desc}</p>}
