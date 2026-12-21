@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { TYPE_LABEL, timeLabel } from './homeData.js';
+import { cleanName } from '../../chat/roomTitle.js';
 
 // 홈 오른쪽 "나를 언급한 메시지" (2026-12-21 홈 개편 2차 — 미리보기처럼 즐겨찾기 위)
 //   채팅에서 @이름 으로 나를 부른 글 중 아직 확인 안 한 것 최근 3개. 누르면 그 방으로
@@ -29,7 +30,7 @@ export default function MentionMessages({ mentions, counts, error }) {
                   <span className="hr-type">{TYPE_LABEL[m.roomType] ?? '대화'}</span>
                   <span className="hr-name">
                     {m.user?.nickname ?? '나간 사람'}
-                    {m.roomType !== 'direct' && <span className="hr-who"> · {m.roomName}</span>}
+                    {m.roomType !== 'direct' && <span className="hr-who"> · {cleanName(m.roomName ?? '')}</span>}
                   </span>
                   <time className="hr-time">{timeLabel(m.createdAt)}</time>
                 </span>
