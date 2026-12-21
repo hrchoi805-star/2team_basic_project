@@ -18,7 +18,7 @@ export { Realtime } from './realtime/Realtime.js';
 //   GET  /api/platform/companies/:slug  회사 코드 확인 → { company: { slug, name } }  (로그인 · 가입 화면)
 //   POST /api/platform/email-code       새 회사 만들기 전 최종 관리자 메일 인증 코드 { email } → { sentTo, demo, demoCode? }
 //   POST /api/platform/companies        새 회사 만들기 { company: { slug, name }, owner: { 가입 칸 그대로 }, emailCode } → { company, token, user }
-//                                       만든 사람이 그 회사의 최종 관리자(회사 메일 인증됨). 회사 기본 구성(부서 6개 · 공지방 · 공유 폴더 · 봇 …)은 migrations 의 기본값
+//                                       만든 사람이 그 회사의 최종 관리자(회사 메일 인증됨). 회사 기본 구성(부서 6개 · 자유 채팅방 · 공유 폴더 · 봇 …)은 migrations 의 기본값 (공지방은 0034 에서 뺌)
 //   POST /api/platform/find-company     회사 코드 찾기 (최종 관리자만) { email } → 그 메일이 최종 관리자인 회사 코드를 메일로. 답은 늘 같음
 const platform = new Hono();
 platform.use('*', (c, next) => runWith({ env: c.env, ctx: c.executionCtx }, next));

@@ -9,9 +9,6 @@ import Avatar from '../components/users/Avatar.jsx';
 import { useUnread } from '../notifications/useUnread.js';
 import { botNameOf } from '../../../shared/botName.js';
 
-// "전체 공지" 방은 공지 메뉴와 겹쳐서 목록에서 숨긴다 (메인 채팅 왼쪽 목록과 같게, 2026-12-07 점검. DB 의 방은 그대로)
-const NOTICE_CHANNEL = '전체 공지';
-
 // 종류 칩 (전달 창 ForwardDialog 와 같은 이름). 순서는 메인 왼쪽 메뉴와 같게 부서 → 단체 → 1:1
 const TABS = [
   { key: 'all', label: '전체' },
@@ -180,7 +177,7 @@ export default function RoomList({ onSelect, adding = false, onAddingChange = ()
   //   단체: 참여한 방, 참여하지 않은 방은 접어 둠
   const isMine = (r) => user.role !== 'owner' || r.department === user.department;
   const deptRooms = rooms.filter((r) => r.type === 'department');
-  const groups = rooms.filter((r) => r.type === 'group' && cleanName(r.name) !== NOTICE_CHANNEL);
+  const groups = rooms.filter((r) => r.type === 'group');
   const sections = {
     dept: {
       rooms: [...rooms.filter((r) => r.type === 'onboarding'), ...deptRooms.filter((r) => isMine(r) || r.joined)].sort(byRecent),

@@ -8,13 +8,15 @@ import { TYPE_LABEL } from './homeData.js';
 // 홈 오른쪽 "즐겨찾기 대화" (2026-12-21 홈 개편)
 //   사람마다 서버에 저장 (room_favorites · PUT /api/rooms/:id/favorite) → 새로고침 · 다시 로그인해도 그대로
 //   ★ 누르면 바로 빠짐, "+ 추가" 는 내가 참여 중인 대화방 고르는 창
+//   AI 비서(봇) 방은 즐겨찾기 안 됨 (서버도 막음, 2026-12-21) — 고르는 창 · 목록 둘 다에서 뺌
 //   왼쪽 아이콘 줄의 업무 즐겨찾기(railFavorites.js)와는 따로
+const canFavorite = (r) => r.joined && r.type !== 'bot';
 const byAdded = (a, b) => String(a.favoritedAt ?? '').localeCompare(String(b.favoritedAt ?? '')) || a.id - b.id;
 
 export default function FavoriteConversations({ rooms, counts, onFavorite }) {
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState('');
-  const favs = rooms.filter((r) => r.joined && r.favorite).sort(byAdded);
+  const favs = rooms.filter((r) => canFavorite(r) && r.favorite).sort(byAdded);
 
   const toggle = async (room, on) => {
     setError('');
@@ -71,7 +73,7 @@ export default function FavoriteConversations({ rooms, counts, onFavorite }) {
 function FavoritePicker({ rooms, onPick, onClose }) {
   const [keyword, setKeyword] = useState('');
   const word = keyword.trim().toLowerCase();
-  const candidates = rooms.filter((r) => r.joined && !r.favorite);
+  const candidates = rooms.filter((r) => canFavorite(r) && !r.favorite);
   const shown = candidates.filter((r) => roomTitle(r).toLowerCase().includes(word));
   return (
     <Dialog title="즐겨찾기 대화 추가" className="invite-dialog" onClose={onClose}>

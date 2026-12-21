@@ -22,8 +22,7 @@ import { useNotices } from '../notices/noticeStore.js';
 //   공지는 업무 타일로 옮기고, AI 봇은 메뉴에서 뺌 (입력칸 🤖 나만 보는 질문으로만 — "@봇" 으로 부르기도 뺌)
 // (화면 이름 "단체 채팅" = 예전 "채널". 코드·API 에서는 방 종류 group)
 // 오늘·캘린더·조직도·드라이브는 왼쪽 아이콘 줄에서. 전체 검색(시연)은 2026-12-04 점검 때 바로가기와 함께 뺐다
-// "전체 공지" 방은 맨 위 공지와 겹쳐서 단체 채팅 목록에서만 숨긴다 (2026-12-07 점검. DB 의 방은 그대로)
-const NOTICE_CHANNEL = '전체 공지';
+// "전체 공지" 채팅방은 업무 › 공지와 겹쳐서 DB 에서 지웠다 (0034, 2026-12-21. 그전엔 목록에서 숨기기만)
 // 상태(근무중 …)는 화면만 (시연)
 export default function Sidebar({ roomsApi, open, onClose }) {
   const { user, token } = useAuth();
@@ -37,7 +36,7 @@ export default function Sidebar({ roomsApi, open, onClose }) {
   const [showOthers, setShowOthers] = useState(false);
   const [showChannels, setShowChannels] = useState(true);
 
-  const channels = rooms.filter((r) => r.type === 'group' && cleanName(r.name) !== NOTICE_CHANNEL);
+  const channels = rooms.filter((r) => r.type === 'group');
   const joined = channels.filter((r) => r.joined);
   const others = channels.filter((r) => !r.joined);
 

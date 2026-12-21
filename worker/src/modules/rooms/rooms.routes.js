@@ -72,7 +72,7 @@ router.post('/direct', async (c) => {
 });
 
 // PUT /api/rooms/:roomId/favorite { on } → { roomId, favorite, favoritedAt }  즐겨찾기 켜기 · 끄기 (2026-12-21 홈 개편)
-//   켜기는 참여 중인 방만 (볼 수 없는 방은 loadRoom 이 404). 내 다른 탭 · 창에도 바로 보이게 room:favorite
+//   켜기는 참여 중인 방만 (볼 수 없는 방은 loadRoom 이 404), AI 봇 방은 안 됨. 내 다른 탭 · 창에도 바로 보이게 room:favorite
 // 나를 언급한 메시지 (홈, 2026-12-21): 최근 20개 + 안 읽은 개수. /:roomId 보다 먼저 (mentions 를 방 번호로 읽지 않게)
 router.get('/mentions', async (c) => c.json(await listMyMentions(c.get('user').id, 20)));
 
@@ -80,6 +80,7 @@ router.put('/:roomId/favorite', loadRoom, async (c) => {
   const me = c.get('user');
   const room = c.get('room');
   const on = (await body(c))?.on === true;
+  if (on && room.type === 'bot') return c.json({ message: 'AI 비서 대화는 즐겨찾기할 수 없어요.' }, 400);
   if (on && !(await isMember(room.id, me.id))) return c.json({ message: '참여 중인 대화방만 즐겨찾기할 수 있어요.' }, 403);
   const result = { roomId: room.id, ...(await setFavorite(room.id, me.id, on)) };
   getIo().to(`user:${me.id}`).emit('room:favorite', result);

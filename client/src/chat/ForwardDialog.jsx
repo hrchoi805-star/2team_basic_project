@@ -8,13 +8,12 @@ import { cleanName } from './roomTitle.js';
 
 // 메시지 전달 창 (2026-12-16): 글 · 파일 · 폴더 · 업무 카드 · AI 답을 내가 참여한 다른 방(부서 · 단체 · 1:1)으로. 여러 방을 한 번에
 // 방이 많아도 찾기 쉽게: 이름 찾기 + 종류 탭(전체 · 부서 · 단체 · 1:1) + 묶음별 목록(높이 고정, 스크롤) + 고른 방은 위에 칩으로 (찾기를 바꿔도 남음)
-// 봇 방 · 지금 방 · "전체 공지" 방은 뺀다. 보내기는 방마다 소켓 message:forward (서버가 다시 확인)
+// 봇 방 · 지금 방은 뺀다 ("전체 공지" 방은 0034 에서 DB 삭제). 보내기는 방마다 소켓 message:forward (서버가 다시 확인)
 const GROUPS = [
   { type: 'department', label: '부서', mark: 'building' },
   { type: 'group', label: '단체 채팅', tab: '단체', mark: '#' },
   { type: 'direct', label: '1:1 대화', tab: '1:1', mark: 'user' },
 ];
-const NOTICE_CHANNEL = '전체 공지';
 const nameOf = (r) => cleanName(r.name);
 
 function previewOf(m) {
@@ -49,7 +48,7 @@ export default function ForwardDialog({ message, currentRoomId, onClose, onDone 
   }, [token]);
 
   const candidates = useMemo(
-    () => (rooms ?? []).filter((r) => GROUPS.some((g) => g.type === r.type) && r.joined !== false && r.id !== currentRoomId && nameOf(r) !== NOTICE_CHANNEL),
+    () => (rooms ?? []).filter((r) => GROUPS.some((g) => g.type === r.type) && r.joined !== false && r.id !== currentRoomId),
     [rooms, currentRoomId],
   );
   const word = keyword.trim().toLowerCase();
