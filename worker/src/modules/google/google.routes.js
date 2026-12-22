@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { SignJWT, jwtVerify } from 'jose';
 import { config, getCompany } from '../../env.js';
 import { randomHex } from '../../lib/crypto.js';
+import { signingKey } from '../../lib/signingKey.js';
 import { requireAuth } from '../../middleware/requireAuth.js';
 import { isConfigured, buildAuthUrl, exchangeCode, revokeToken, googleError, hasScope, CALENDAR_SCOPE, DRIVE_SCOPE } from './google.oauth.js';
 import { saveAccount, getAccount, removeAccount, getLostLink, clearLostLink } from './google.store.js';
@@ -29,7 +30,9 @@ import { getFeed, saveFeed, removeFeed, feedResponse, HOLIDAY_FEED } from './goo
 const router = new Hono();
 
 // state 는 주소창·방문 기록에 남으므로 로그인 표와 다른 열쇠로 서명한다 (새어도 로그인 표로 쓸 수 없게)
-const stateKey = async () => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`teamtalk-google-state:${config.jwtSecret}`)));
+// 열쇠: 회사마다 다른 'google-state' 전용 열쇠 (lib/signingKey.js, 2026-12-22. 예전에는 SHA-256('teamtalk-google-state:' + JWT_SECRET))
+//   구글이 돌려보낼 때(/callback)도 index.js stateCompany 가 state 의 c 를 보고 그 회사 객체로 넘기므로 같은 회사 열쇠로 확인됨
+const stateKey = () => signingKey('google-state');
 
 // 구글이 돌려보낼 주소: 비밀 값 GOOGLE_REDIRECT_URI 가 있으면 그것, 없으면 지금 접속한 주소 기준
 const redirectUriOf = (c) => config.google.redirectUri ?? `${new URL(c.req.url).origin}/api/google/callback`;
