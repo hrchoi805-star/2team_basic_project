@@ -3,7 +3,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { setEnv } from '../src/env.js';
+import { setEnv, runWith } from '../src/env.js';
 import { signToken, verifyToken } from '../src/modules/auth/auth.service.js';
 import {
   signTicket,
@@ -20,6 +20,7 @@ import {
 
 const dir = new URL('../migrations/', import.meta.url);
 let db;
+let env; // beforeEach 에서 만든 env (회사 안에서 돌릴 때 같은 DB 를 쓰려고)
 
 function prepare(sql, args = []) {
   const all = () => {
@@ -44,17 +45,20 @@ beforeEach(() => {
   db.prepare("INSERT INTO users (id, username, password_hash, nickname, work_email) VALUES (201, 'u201', 'x', '사람201', 'me@company.com'), (202, 'u202', 'x', '사람202', NULL)").run();
   // batch: 인증된 기기 바꾸기(rememberBrowser)가 지우기 · 넣기를 한 번에 함 (2026-12-18) — 순서대로 실행 (트랜잭션은 생략)
   const batch = async (stmts) => stmts.map((st) => st.now());
-  setEnv({ JWT_SECRET: 'test-secret-0123456789', DB: { prepare, batch } });
+  env = { JWT_SECRET: 'test-secret-0123456789', DB: { prepare, batch } };
+  setEnv(env);
 });
 
-test('2차 인증 표: 읽히고, 로그인 토큰으로는 못 씀 (반대도)', async () => {
-  const ticket = await signTicket(ID, { remember: true });
-  assert.deepEqual(await readTicket(ticket), { userId: ID, remember: true });
-  assert.deepEqual(await readTicket(await signTicket(ID)), { userId: ID, remember: false });
-  await assert.rejects(verifyToken(ticket)); // 표를 Authorization 에 넣어도 거절 (열쇠가 다름)
-  assert.equal(await readTicket(await signToken({ id: ID }, 'sid1')), null); // 로그인 토큰은 표가 아님
-  assert.equal(await readTicket('엉터리'), null);
-});
+test('2차 인증 표: 읽히고, 로그인 토큰으로는 못 씀 (반대도)', () =>
+  // 서명 열쇠가 회사마다 달라서(lib/signingKey.js) 표는 회사 객체 안에서만 만들고 읽을 수 있음
+  runWith({ env, company: { slug: 'acme', name: 'acme' } }, async () => {
+    const ticket = await signTicket(ID, { remember: true });
+    assert.deepEqual(await readTicket(ticket), { userId: ID, remember: true });
+    assert.deepEqual(await readTicket(await signTicket(ID)), { userId: ID, remember: false });
+    await assert.rejects(verifyToken(ticket)); // 표를 Authorization 에 넣어도 거절 (열쇠가 다름)
+    assert.equal(await readTicket(await signToken({ id: ID }, 'sid1')), null); // 로그인 토큰은 표가 아님
+    assert.equal(await readTicket('엉터리'), null);
+  }));
 
 test('로그인 수단: 등록한 것만 (회사 메일 인증 · OTP · 지금 주소의 패스키)', async () => {
   assert.deepEqual(await loginMethods(ID, 'localhost'), []);

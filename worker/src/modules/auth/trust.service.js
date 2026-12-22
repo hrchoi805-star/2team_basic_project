@@ -2,6 +2,7 @@ import { SignJWT, jwtVerify } from 'jose';
 import { pool, batch, NOW } from '../../lib/db.js';
 import { config, getCompany } from '../../env.js';
 import { randomHex, hmacHex } from '../../lib/crypto.js';
+import { signingKey } from '../../lib/signingKey.js';
 import { deviceLabel, deviceKind } from '../../lib/userAgent.js';
 import { securityState } from '../security/securityGate.js';
 
@@ -28,25 +29,26 @@ const TICKET_MINUTES = 5;
 const VALID = `expires_at > ${NOW}`;
 
 // ── 2차 인증 표 (ticket) ──
-// "비밀번호는 맞았다"는 짧은 증거. 로그인 토큰과 섞이지 않게 서명 열쇠를 따로 쓴다(jwtSecret 뒤에 글자를 붙임)
+// "비밀번호는 맞았다"는 짧은 증거. 로그인 토큰과 섞이지 않게 서명 열쇠를 따로 쓴다
+//   열쇠: 회사마다 다른 '2차 인증 표' 전용 열쇠 (lib/signingKey.js, 2026-12-22. 예전에는 jwtSecret 뒤에 ':login-2fa' 를 붙여 씀)
 //   → 이 표를 Authorization 에 넣어도 verifyToken 에서 서명이 안 맞아 거절됨. typ 도 따로 확인
 // rem: 로그인 화면의 "로그인 유지" 체크 — ②를 통과한 뒤 진짜 토큰을 만들 때 그대로 적용
-const ticketKey = () => new TextEncoder().encode(`${config.jwtSecret}:login-2fa`);
+const ticketKey = () => signingKey('login-2fa');
 
-export function signTicket(userId, { remember = false } = {}) {
+export async function signTicket(userId, { remember = false } = {}) {
   // cid: 회사 코드 (멀티 테넌시) — 다른 회사에서는 이 표로 2차 인증을 이어 갈 수 없게
   return new SignJWT({ typ: '2fa', ...(remember ? { rem: 1 } : {}), cid: getCompany()?.slug ?? null })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(String(userId))
     .setIssuedAt()
     .setExpirationTime(`${TICKET_MINUTES}m`)
-    .sign(ticketKey());
+    .sign(await ticketKey());
 }
 
 // 표가 맞으면 { userId, remember }, 위조 · 만료면 null
 export async function readTicket(ticket) {
   try {
-    const { payload } = await jwtVerify(String(ticket ?? ''), ticketKey(), { algorithms: ['HS256'] });
+    const { payload } = await jwtVerify(String(ticket ?? ''), await ticketKey(), { algorithms: ['HS256'] });
     const userId = Number(payload.sub);
     if (payload.typ !== '2fa' || !Number.isSafeInteger(userId) || userId <= 0) return null;
     if ((payload.cid ?? null) !== (getCompany()?.slug ?? null)) return null; // 다른 회사에서 받은 표
