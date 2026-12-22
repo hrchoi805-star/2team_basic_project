@@ -4,6 +4,8 @@ import { findCompany, listCompanies, searchCompanies, claimCompany, removeCompan
 import { PlatformMailError, cleanEmail, sendNewCompanyCode, claimNewCompanyCode, restoreNewCompanyCode, reserveFind, mailCompanyCodes, demoMail } from './tenant/platformMail.js';
 import { createLimiter, tooMany, clientIp } from './lib/rateLimit.js';
 import { cellStub, tenantRequest } from './tenant/route.js';
+import { Scalar } from '@scalar/hono-api-reference';
+import { openApiSpec } from './openapi.js';
 export { Realtime } from './realtime/Realtime.js';
 
 // ── TAVO Worker 입구 (멀티 테넌시, 2026-12-18) ──
@@ -171,6 +173,10 @@ async function toCompany(c) {
   if (!company) return bad(c, 404, '없는 회사 코드예요. 회사 코드를 다시 확인해 주세요.', 'COMPANY_NOT_FOUND');
   return cellStub(c.env, company.slug).fetch(tenantRequest(c.req.raw, company));
 }
+
+// API 문서 (2026-12-23): 회사를 고르기 전에 줌 → 회사와 상관없이 같은 문서, 회사 데이터는 건드리지 않음 (명세: openapi.js)
+platform.get('/api/doc', (c) => c.json(openApiSpec));
+platform.get('/api/swagger', Scalar({ url: '/api/doc', pageTitle: 'TeamTalk API' }));
 
 platform.all('/api/*', toCompany);
 platform.get('/ws', toCompany);
